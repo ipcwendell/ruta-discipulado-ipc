@@ -14,6 +14,7 @@ type ResultData = {
   strengths: string[];
   growth_areas: string[];
   stage_scores: Record<StageKey, { percentage: number }>;
+  has_email: boolean;
 };
 
 export function ResultView({ id }: { id: string }) {
@@ -30,7 +31,7 @@ export function ResultView({ id }: { id: string }) {
     const response = await fetch(`/api/assessments/${id}/email`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify(data?.has_email ? {} : { email }),
     });
     setMessage(response.ok ? "Resultado enviado." : "No pudimos enviar el correo.");
   }
@@ -75,8 +76,12 @@ export function ResultView({ id }: { id: string }) {
       </section>
 
       <section className="email-box">
-        <input type="email" placeholder="tu-correo@ejemplo.com" value={email} onChange={(event) => setEmail(event.target.value)} />
-        <button className="primary-button" disabled={!email} onClick={sendEmail}><Mail size={18} /> Enviar resultado</button>
+        {data.has_email ? (
+          <p className="micro"><Mail size={14} /> Usaremos el correo que escribiste al comenzar.</p>
+        ) : (
+          <input type="email" placeholder="tu-correo@ejemplo.com" value={email} onChange={(event) => setEmail(event.target.value)} />
+        )}
+        <button className="primary-button" disabled={!data.has_email && !email} onClick={sendEmail}><Mail size={18} /> Enviar a mi correo</button>
         {message && <span>{message}</span>}
       </section>
 

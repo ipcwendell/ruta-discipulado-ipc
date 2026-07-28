@@ -7,7 +7,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 
   const { data, error } = await supabase
     .from("assessments")
-    .select("id, participant_name, result_stage, result_role, next_step, strengths, growth_areas, stage_scores, created_at")
+    .select("id, participant_name, email, result_stage, result_role, next_step, strengths, growth_areas, stage_scores, created_at")
     .eq("id", id)
     .single();
 
@@ -15,5 +15,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     return NextResponse.json({ error: "Resultado no encontrado." }, { status: 404 });
   }
 
-  return NextResponse.json(data);
+  const { email: _email, ...publicData } = data;
+
+  return NextResponse.json({ ...publicData, has_email: Boolean(_email) });
 }
