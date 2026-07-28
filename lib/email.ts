@@ -1,6 +1,11 @@
 import { Resend } from "resend";
 import type { AssessmentResult } from "@/lib/scoring";
 
+type EmailSendResult = {
+  ok: boolean;
+  error?: string;
+};
+
 type EmailAssessment = {
   id: string;
   participant_name: string;
@@ -12,13 +17,13 @@ type EmailAssessment = {
   next_step: string;
 };
 
-export async function sendAdminNotification(assessment: EmailAssessment, appUrl: string) {
+export async function sendAdminNotification(assessment: EmailAssessment, appUrl: string): Promise<EmailSendResult> {
   const apiKey = process.env.RESEND_API_KEY;
   const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL;
-  if (!apiKey || !adminEmail) return;
+  if (!apiKey || !adminEmail) return { ok: false, error: "EMAIL_NOT_CONFIGURED" };
 
   const resend = new Resend(apiKey);
-  await resend.emails.send({
+  const { error } = await resend.emails.send({
     from: process.env.RESEND_FROM_EMAIL ?? "Ruta IPC <onboarding@resend.dev>",
     to: adminEmail,
     subject: `Nuevo diagnostico IPC: ${assessment.participant_name}`,
@@ -34,14 +39,21 @@ export async function sendAdminNotification(assessment: EmailAssessment, appUrl:
       <p><a href="${appUrl}/admin/participantes/${assessment.id}">Ver en el panel administrativo</a></p>
     `,
   });
+
+  if (error) {
+    console.error("Resend admin notification failed", error);
+    return { ok: false, error: error.message };
+  }
+
+  return { ok: true };
 }
 
-export async function sendParticipantResult(email: string, name: string, result: AssessmentResult, appUrl: string, id: string) {
+export async function sendParticipantResult(email: string, name: string, result: AssessmentResult, appUrl: string, id: string): Promise<EmailSendResult> {
   const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) return;
+  if (!apiKey) return { ok: false, error: "EMAIL_NOT_CONFIGURED" };
 
   const resend = new Resend(apiKey);
-  await resend.emails.send({
+  const { error } = await resend.emails.send({
     from: process.env.RESEND_FROM_EMAIL ?? "Ruta IPC <onboarding@resend.dev>",
     to: email,
     subject: "Tu resultado de la Ruta de Discipulado IPC",
@@ -54,4 +66,11 @@ export async function sendParticipantResult(email: string, name: string, result:
       <p><a href="${appUrl}/diagnostico/resultado/${id}">Ver resultado completo</a></p>
     `,
   });
+
+  if (error) {
+    console.error("Resend participant result failed", error);
+    return { ok: false, error: error.message };
+  }
+
+  return { ok: true };
 }

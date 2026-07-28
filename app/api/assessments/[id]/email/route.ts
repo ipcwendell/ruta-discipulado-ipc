@@ -5,7 +5,7 @@ import { createAdminSupabase } from "@/lib/supabase";
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
-  const body = await request.json().catch(() => ({}));
+  const body = (await request.json().catch(() => ({}))) as { email?: string };
 
   const supabase = createAdminSupabase();
   const { data, error } = await supabase.from("assessments").select("*").eq("id", id).single();
@@ -33,7 +33,19 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   };
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? new URL(request.url).origin;
-  await sendParticipantResult(recipientEmail, data.participant_name, result, appUrl, id);
+  const emailResult = await sendParticipantResult(recipientEmail, data.participant_name, result, appUrl, id);
+
+  if (!emailResult.ok) {
+    const isMissingConfig = emailResult.error === "EMAIL_NOT_CONFIGURED";
+    return NextResponse.json(
+      {
+        error: isMissingConfig
+          ? "El envio por correo todavia no esta configurado."
+          : "No pudimos enviar el correo. Revisa la configuracion de Resend.",
+      },
+      { status: 500 },
+    );
+  }
 
   return NextResponse.json({ ok: true });
 }

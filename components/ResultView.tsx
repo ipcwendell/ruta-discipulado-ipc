@@ -33,7 +33,8 @@ export function ResultView({ id }: { id: string }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data?.has_email ? {} : { email }),
     });
-    setMessage(response.ok ? "Resultado enviado." : "No pudimos enviar el correo.");
+    const payload = await response.json().catch(() => ({}));
+    setMessage(response.ok ? "Resultado enviado." : payload.error ?? "No pudimos enviar el correo.");
   }
 
   if (!data) {
