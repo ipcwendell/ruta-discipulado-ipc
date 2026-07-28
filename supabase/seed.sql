@@ -1,0 +1,45 @@
+insert into public.assessments (
+  participant_name,
+  email,
+  phone,
+  membership_status,
+  ministry,
+  consent,
+  result_stage,
+  result_role,
+  next_step,
+  strengths,
+  growth_areas,
+  stage_scores,
+  follow_up_status
+) values
+(
+  'Ana Martinez',
+  'ana@example.com',
+  '555-0101',
+  'Si',
+  'Grupo Misional Centro',
+  true,
+  'SIRVIENDO',
+  'Jugador de Equipo',
+  'Comienza a acompanar a una persona nueva y conversa con un lider acerca de recibir entrenamiento para coordinar una responsabilidad especifica.',
+  '["Su disposicion de servicio esta fortaleciendo a otras personas.", "Tiene claridad creciente sobre la identidad y compromiso con IPC."]',
+  '["Crecer en las practicas de liderando con acompanamiento cercano."]',
+  '{"explorando":{"percentage":93},"perteneciendo":{"percentage":87},"sirviendo":{"percentage":80},"liderando":{"percentage":47},"multiplicando":{"percentage":20}}',
+  'Contactar'
+),
+(
+  'Carlos Rivera',
+  null,
+  '555-0102',
+  'No estoy seguro',
+  null,
+  true,
+  'EXPLORANDO',
+  'Visitante',
+  'Participar regularmente los domingos, asistir a un Grupo Misional o evento y comenzar una relacion con un lider o miembro de IPC.',
+  '["Muestra apertura para conectar con la comunidad de IPC."]',
+  '["Fortalecer el paso clave de perteneciendo."]',
+  '{"explorando":{"percentage":73},"perteneciendo":{"percentage":33},"sirviendo":{"percentage":13},"liderando":{"percentage":20},"multiplicando":{"percentage":7}}',
+  'Nuevo'
+);
