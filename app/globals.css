@@ -329,6 +329,10 @@ small {
   margin-top: 12px;
 }
 
+.answer-grid.compact {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .answer-grid label {
   min-height: 54px;
   border: 1px solid var(--line);
@@ -341,6 +345,13 @@ small {
 .answer-grid label.selected {
   border-color: var(--primary);
   background: #edfaff;
+}
+
+.gift-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
 }
 
 .error-text {
@@ -546,7 +557,8 @@ th {
   }
 
   .mini-cards,
-  .answer-grid {
+  .answer-grid,
+  .answer-grid.compact {
     grid-template-columns: 1fr;
   }
 
