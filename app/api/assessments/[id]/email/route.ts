@@ -1,16 +1,20 @@
 import { NextResponse } from "next/server";
 import { stages } from "@/config/discipleship";
 import { sendParticipantResult } from "@/lib/email";
+import { accountsEnabled } from "@/lib/formationServer";
 import { createAdminSupabase } from "@/lib/supabase";
 
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
+  if (accountsEnabled) {
+    return NextResponse.json({ error: "El envío por correo solo está disponible desde Mi ruta." }, { status: 403 });
+  }
   const { id } = await context.params;
   const body = (await request.json().catch(() => ({}))) as { email?: string };
 
   const supabase = createAdminSupabase();
   const { data, error } = await supabase.from("assessments").select("*").eq("id", id).single();
 
-  if (error || !data) {
+  if (error || !data || data.journey_user_id) {
     return NextResponse.json({ error: "Resultado no encontrado." }, { status: 404 });
   }
 

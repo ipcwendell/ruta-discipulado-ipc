@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { questions } from "@/config/discipleship";
+import { getQuestionAnswerOptions, membershipQuestionId, questions } from "@/config/discipleship";
 import { giftQuestions } from "@/config/gifts";
 
 export const participantSchema = z.object({
@@ -14,13 +14,20 @@ export const participantSchema = z.object({
   sendEmail: z.boolean().optional(),
 });
 
-export const assessmentPayloadSchema = participantSchema.extend({
+export const assessmentPayloadSchema = participantSchema.omit({ membershipStatus: true }).extend({
   answers: z.record(
     z.coerce.number(),
     z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
-  ).refine((answers) => questions.every((question) => answers[question.id] !== undefined), {
+  ).refine((answers) => questions.every(question =>
+    getQuestionAnswerOptions(question).some(option => option.value === answers[question.id])), {
     message: "Faltan respuestas obligatorias.",
   }),
+}).transform(payload => {
+  const membership = payload.answers[membershipQuestionId];
+  return {
+    ...payload,
+    membershipStatus: membership === 3 ? "Si" : membership === 0 ? "No" : "No estoy seguro",
+  };
 });
 
 export const giftAssessmentPayloadSchema = participantSchema.extend({

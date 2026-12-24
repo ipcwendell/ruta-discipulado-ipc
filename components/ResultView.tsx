@@ -17,7 +17,7 @@ type ResultData = {
   has_email: boolean;
 };
 
-export function ResultView({ id }: { id: string }) {
+export function ResultView({ id, allowEmail }: { id: string; allowEmail: boolean }) {
   const [data, setData] = useState<ResultData | null>(null);
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -72,11 +72,12 @@ export function ResultView({ id }: { id: string }) {
       </section>
 
       <section className="next-step">
-        <h2>Tu proximo paso</h2>
+        <h2>Tu próximo paso</h2>
         <p>{data.next_step}</p>
+        <Link className="primary-button" href="/formacion">Continuar con mi formación</Link>
       </section>
 
-      <section className="email-box">
+      {allowEmail && <section className="email-box">
         {data.has_email ? (
           <p className="micro"><Mail size={14} /> Usaremos el correo que escribiste al comenzar.</p>
         ) : (
@@ -84,7 +85,7 @@ export function ResultView({ id }: { id: string }) {
         )}
         <button className="primary-button" disabled={!data.has_email && !email} onClick={sendEmail}><Mail size={18} /> Enviar a mi correo</button>
         {message && <span>{message}</span>}
-      </section>
+      </section>}
 
       <Link className="secondary-button link-button" href="/"><ArrowLeft size={18} /> Volver a la pagina principal</Link>
     </main>

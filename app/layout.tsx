@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import "./globals.css";
+import "./site.css";
+import "./journey.css";
 
 export const metadata: Metadata = {
   title: "Ruta de Discipulado IPC",
-  description: "Diagnostico pastoral para descubrir el proximo paso dentro de la Ruta de Discipulado IPC.",
+  description: "Descubre tu punto de partida, crece en tu fe y encuentra cómo servir en Iglesia Providencia de Cristo.",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",

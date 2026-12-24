@@ -4,12 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Mail, ShieldCheck } from "lucide-react";
 import { getQuestionAnswerOptions, questions, stages, type AnswerValue } from "@/config/discipleship";
+import { diagnosisVersion, restoreDiagnosis, revisionNotice } from "@/lib/diagnosisDraft";
 
 type Participant = {
   participantName: string;
   email: string;
   phone: string;
-  membershipStatus: "Si" | "No" | "No estoy seguro";
   ministry: string;
   consent: boolean;
   sendEmail: boolean;
@@ -19,7 +19,6 @@ const emptyParticipant: Participant = {
   participantName: "",
   email: "",
   phone: "",
-  membershipStatus: "No estoy seguro",
   ministry: "",
   consent: false,
   sendEmail: false,
@@ -49,40 +48,35 @@ export function DiagnosticForm() {
 }
 
 function DiagnosticFormInner() {
-  const { control, register, setValue } = useForm<Participant>({
-    defaultValues: emptyParticipant,
+  const [initial] = useState(() => {
+    const saved = JSON.parse(window.localStorage.getItem("ipc-diagnostico") || "null");
+    return {
+      participant: { ...emptyParticipant, ...saved?.participant } as Participant,
+      ...restoreDiagnosis({ ...saved, answers: saved?.answers ?? {}, step: saved?.step ?? 0 }),
+    };
+  });
+  const { control, register } = useForm<Participant>({
+    defaultValues: initial.participant,
     mode: "onChange",
   });
   const watchedParticipant = useWatch({ control });
   const participant = useMemo(() => ({ ...emptyParticipant, ...watchedParticipant }), [watchedParticipant]);
-  const [answers, setAnswers] = useState<Record<number, AnswerValue>>({});
-  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState<Record<number, AnswerValue>>(initial.answers);
+  const [step, setStep] = useState(initial.step);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [errorTone, setErrorTone] = useState<"error" | "notice">("error");
 
   const blocks = useMemo(() => [
     { type: "participant" as const, title: "Tus datos" },
-    ...stages.map((stage) => ({ type: "stage" as const, title: stage.name, stage })),
+    ...stages.map((stage) => ({ type: "stage" as const, title: stage.topic, stage })),
   ], []);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("ipc-diagnostico");
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      const savedParticipant = { ...emptyParticipant, ...parsed.participant };
-      Object.entries(savedParticipant).forEach(([key, value]) => {
-        setValue(key as keyof Participant, value as never);
-      });
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setAnswers(parsed.answers ?? {});
-      setStep(parsed.step ?? 0);
-    }
-  }, [setValue]);
-
-  useEffect(() => {
-    window.localStorage.setItem("ipc-diagnostico", JSON.stringify({ participant, answers, step }));
-  }, [participant, answers, step]);
+    window.localStorage.setItem("ipc-diagnostico", JSON.stringify({
+      participant, answers, step, version: diagnosisVersion, previousAnswers: initial.previousAnswers,
+    }));
+  }, [participant, answers, step, initial]);
 
   const answeredCount = Object.keys(answers).length;
   const progress = Math.round(((step + answeredCount / questions.length) / blocks.length) * 100);
@@ -134,19 +128,18 @@ function DiagnosticFormInner() {
           <div className="form-grid">
             <div className="notice">
               <ShieldCheck size={20} />
-              <p>Este diagnostico no mide tu valor, tu salvacion ni toda tu madurez espiritual. Su proposito es ayudarte a identificar donde te encuentras dentro de la Ruta de Discipulado IPC y cual puede ser tu proximo paso.</p>
+              <p>Este diagnóstico te ayuda a identificar tu próximo paso en IPC. No mide tu valor ni tu salvación. Responde según lo que vives hoy, aunque acabes de llegar.</p>
             </div>
+            {initial.previousAnswers && <p role="status" className="notice-text">{revisionNotice}</p>}
             <label>Nombre completo<input required {...register("participantName", { required: true, minLength: 3 })} /></label>
             <label>Correo electronico <small>opcional</small><input type="email" {...register("email")} /></label>
             <label>Numero de telefono<input required {...register("phone", { required: true, minLength: 7 })} /></label>
-            <label>Es actualmente miembro de IPC<select {...register("membershipStatus")}><option>Si</option><option>No</option><option>No estoy seguro</option></select></label>
             <label>Ministerio o Grupo Misional <small>opcional</small><input {...register("ministry")} /></label>
             <label className="check-row"><input type="checkbox" {...register("consent", { required: true })} /> Acepto que IPC guarde mis respuestas y pueda contactarme.</label>
             <label className="check-row"><input type="checkbox" disabled={!participant.email} {...register("sendEmail")} /> Deseo recibir mi resultado por correo.</label>
           </div>
         ) : (
           <div className="question-list">
-            <p className="stage-copy">{block.stage.description}</p>
             {questions.filter((question) => question.stage === block.stage.key).map((question) => (
               <fieldset className="question-card" key={question.id}>
                 <legend>{question.id}. {question.text}</legend>

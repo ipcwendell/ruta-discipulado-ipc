@@ -5,6 +5,8 @@ import { Download, Save } from "lucide-react";
 import Link from "next/link";
 import { followUpStatuses, stages, type StageKey } from "@/config/discipleship";
 import { createClientSupabase } from "@/lib/supabase";
+import { isAdmin } from "@/lib/formationClient";
+import { JourneyReport, useJourneyReports } from "./JourneyAdmin";
 
 type AssessmentDetail = {
   id: string;
@@ -27,6 +29,7 @@ type AssessmentDetail = {
 
 export function ParticipantProfile({ id }: { id: string }) {
   const [data, setData] = useState<AssessmentDetail | null>(null);
+  const { reports, failed } = useJourneyReports(data ? [id] : []);
   const [status, setStatus] = useState("Nuevo");
   const [note, setNote] = useState("");
   const [message, setMessage] = useState("");
@@ -34,7 +37,7 @@ export function ParticipantProfile({ id }: { id: string }) {
   async function load() {
     const supabase = createClientSupabase();
     const { data: session } = await supabase.auth.getSession();
-    if (!session.session) {
+    if (!session.session || !(await isAdmin().catch(() => false))) {
       window.location.href = "/admin/login";
       return;
     }
@@ -103,6 +106,8 @@ export function ParticipantProfile({ id }: { id: string }) {
         <article><h2>Seguimiento</h2><select value={status} onChange={(event) => setStatus(event.target.value)}>{followUpStatuses.map((item) => <option key={item}>{item}</option>)}</select><textarea placeholder="Nota privada" value={note} onChange={(event) => setNote(event.target.value)} /><button className="primary-button" onClick={save}><Save size={16} /> Guardar</button>{message && <p>{message}</p>}</article>
       </section>
 
+      {reports[id] && <JourneyReport report={reports[id]} detail />}
+      {failed && <p role="status">No pudimos cargar el avance de formación.</p>}
       <section className="result-grid admin-result">
         <div>
           <h2>Puntaje por etapa</h2>

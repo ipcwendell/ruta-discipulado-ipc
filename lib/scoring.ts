@@ -74,7 +74,7 @@ export function calculateAssessmentResult(answers: AnswerMap): AssessmentResult 
   )[0];
   const advancedStrength =
     stages.findIndex((stage) => stage.key === highestScored.key) > currentStageIndex + 1
-      ? `Posee experiencia o habilidades propias de ${highestScored.name.toLowerCase()}.`
+      ? `También muestras fortalezas de la etapa «${highestScored.name.toLowerCase()}».`
       : undefined;
 
   return {
@@ -93,7 +93,7 @@ export function calculateAssessmentResult(answers: AnswerMap): AssessmentResult 
 function chooseNextStep(currentStage: StageKey, scores: Record<StageKey, StageScore>) {
   const stage = stages.find((item) => item.key === currentStage)!;
   if (currentStage === "explorando" && scores.perteneciendo.percentage >= 55 && !scores.perteneciendo.criticalMet) {
-    return "Completar su proceso de pertenencia y compromiso con IPC conversando con un pastor o lider.";
+    return "Conversa con un pastor o líder sobre tu proceso de pertenencia y lo que significa ser miembro de IPC.";
   }
   return stage.recommendation;
 }
@@ -104,18 +104,18 @@ function identifyStrengths(scores: Record<StageKey, StageScore>, advancedStrengt
     .filter((stage) => scores[stage.key].percentage >= 60)
     .slice(0, 2)
     .map((stage) => {
-      if (stage.key === "explorando") return "Muestra apertura para conectar con la comunidad de IPC.";
-      if (stage.key === "perteneciendo") return "Tiene claridad creciente sobre la identidad y compromiso con IPC.";
-      if (stage.key === "sirviendo") return "Su disposicion de servicio esta fortaleciendo a otras personas.";
-      if (stage.key === "liderando") return "Puede acompanar y coordinar responsabilidades con intencionalidad.";
-      return "Tiene capacidad para formar y multiplicar a otros lideres.";
+      if (stage.key === "explorando") return "Estás dando pasos para conocer a la comunidad de IPC.";
+      if (stage.key === "perteneciendo") return "Conoces la identidad de IPC y lo que significa comprometerte con la iglesia.";
+      if (stage.key === "sirviendo") return "Tu disposición para servir fortalece a otras personas.";
+      if (stage.key === "liderando") return "Sabes acompañar a otros y coordinar responsabilidades.";
+      return "Puedes formar nuevos líderes.";
     });
 
   if (advancedStrength && !strengths.includes(advancedStrength)) {
     strengths.unshift(advancedStrength);
   }
 
-  return strengths.slice(0, 2).length ? strengths.slice(0, 2) : ["Hay una disposicion valiosa para dar un proximo paso con acompanamiento."];
+  return strengths.length ? strengths.slice(0, 2) : ["Has dado un primer paso al reflexionar sobre tu camino de fe."];
 }
 
 function identifyGrowthAreas(scores: Record<StageKey, StageScore>, currentStage: StageKey) {
@@ -124,11 +124,11 @@ function identifyGrowthAreas(scores: Record<StageKey, StageScore>, currentStage:
   const areas = [];
 
   if (!scores[next.key].criticalMet) {
-    areas.push(`Fortalecer el paso clave de ${next.name.toLowerCase()}.`);
+    areas.push(next.recommendation);
   }
   if (scores[next.key].percentage < 67) {
-    areas.push(`Crecer en las practicas de ${next.name.toLowerCase()} con acompanamiento cercano.`);
+    areas.push(`Conversa con tu líder sobre qué puedes practicar esta semana en la etapa «${next.name.toLowerCase()}».`);
   }
 
-  return areas.length ? areas.slice(0, 2) : ["Seguir acompanando a otros con fidelidad y claridad misional."];
+  return areas.length ? areas : ["Sigue acompañando a otros a participar en la misión de Dios."];
 }

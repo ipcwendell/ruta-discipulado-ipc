@@ -47,3 +47,27 @@ create policy "Admins can read gift answers"
 on public.gift_assessment_answers for select
 to authenticated
 using (true);
+
+create table if not exists public.learning_progress (
+  id uuid primary key default gen_random_uuid(),
+  learner_token uuid not null,
+  course_slug text not null,
+  lesson_slug text not null,
+  quiz_score integer not null check (quiz_score = 10),
+  completed boolean not null default true,
+  completed_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (learner_token, course_slug, lesson_slug)
+);
+
+create index if not exists learning_progress_course_idx
+on public.learning_progress (course_slug, lesson_slug, completed_at desc);
+
+alter table public.learning_progress enable row level security;
+
+drop policy if exists "Admins can read learning progress" on public.learning_progress;
+create policy "Admins can read learning progress"
+on public.learning_progress for select
+to authenticated
+using (true);

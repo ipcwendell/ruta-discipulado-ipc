@@ -80,7 +80,7 @@ export function GiftsResultView({ id }: { id: string }) {
         <p>{data.next_step}</p>
       </section>
 
-      <Link className="secondary-button link-button" href="/"><ArrowLeft size={18} /> Volver a la pagina principal</Link>
+      <Link className="secondary-button link-button" href="/"><ArrowLeft size={18} /> Volver al inicio</Link>
     </main>
   );
 }

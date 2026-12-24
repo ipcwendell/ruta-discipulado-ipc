@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import { getQuestionAnswerOptions, questions } from "@/config/discipleship";
 import { sendAdminNotification, sendParticipantResult } from "@/lib/email";
+import { accountsEnabled } from "@/lib/formationServer";
 import { calculateAssessmentResult } from "@/lib/scoring";
 import { createAdminSupabase } from "@/lib/supabase";
 import { assessmentPayloadSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
+  if (accountsEnabled) {
+    return NextResponse.json({ error: "Inicia sesión en Mi ruta para hacer el diagnóstico." }, { status: 403 });
+  }
   try {
     const body = await request.json();
     const parsed = assessmentPayloadSchema.safeParse(body);

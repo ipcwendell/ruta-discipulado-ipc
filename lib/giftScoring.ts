@@ -50,6 +50,6 @@ export function calculateGiftAssessmentResult(answers: GiftAnswerMap): GiftAsses
     scores,
     nextStep: primary.nextStep,
     pastoralNote:
-      "Este resultado no define tu identidad ni reemplaza el acompanamiento pastoral. Es una guia para conversar, servir con alegria y confirmar tus dones en comunidad.",
+      "Este resultado no define tu identidad ni reemplaza el acompañamiento pastoral. Es una guía para conversar, servir con alegría y confirmar tus dones en comunidad.",
   };
 }

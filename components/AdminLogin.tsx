@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { LockKeyhole } from "lucide-react";
 import { createClientSupabase } from "@/lib/supabase";
+import { isAdmin } from "@/lib/formationClient";
 
 export function AdminLogin() {
   const [email, setEmail] = useState("");
@@ -16,7 +17,12 @@ export function AdminLogin() {
       const supabase = createClientSupabase();
       const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
       if (authError) throw authError;
-      window.location.href = "/admin";
+      if (!(await isAdmin())) {
+        await supabase.auth.signOut({ scope: "local" });
+        setError("Esta cuenta no tiene acceso administrativo.");
+        return;
+      }
+      window.location.href = new URLSearchParams(window.location.search).get("destino") === "videos" ? "/admin/videos" : "/admin";
     } catch {
       setError("No pudimos iniciar sesion. Revisa tus credenciales y variables de entorno.");
     }

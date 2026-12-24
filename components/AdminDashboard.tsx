@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Download, FileText, LogOut, Search } from "lucide-react";
+import { Download, FileText, Inbox, LogOut, Search } from "lucide-react";
 import Link from "next/link";
 import { followUpStatuses, stages } from "@/config/discipleship";
 import { createClientSupabase } from "@/lib/supabase";
+import { isAdmin } from "@/lib/formationClient";
+import { JourneyReport, useJourneyReports } from "./JourneyAdmin";
 
 type Assessment = {
   id: string;
@@ -23,6 +25,7 @@ const recentCutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
 
 export function AdminDashboard({ mode = "dashboard" }: { mode?: "dashboard" | "participants" }) {
   const [rows, setRows] = useState<Assessment[]>([]);
+  const { reports, failed } = useJourneyReports(rows.map(row => row.id));
   const [query, setQuery] = useState("");
   const [stage, setStage] = useState("Todas");
   const [membership, setMembership] = useState("Todos");
@@ -32,8 +35,8 @@ export function AdminDashboard({ mode = "dashboard" }: { mode?: "dashboard" | "p
 
   useEffect(() => {
     const supabase = createClientSupabase();
-    supabase.auth.getSession().then(({ data }) => {
-      if (!data.session) {
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!data.session || !(await isAdmin().catch(() => false))) {
         window.location.href = "/admin/login";
         return;
       }
@@ -94,7 +97,11 @@ export function AdminDashboard({ mode = "dashboard" }: { mode?: "dashboard" | "p
           <p className="eyebrow">Ruta de Discipulado IPC</p>
           <h1>{mode === "dashboard" ? "Resumen administrativo" : "Participantes"}</h1>
         </div>
-        <button className="secondary-button" onClick={logout}><LogOut size={18} /> Salir</button>
+        <div className="nav-row">
+          <Link className="secondary-button" href="/admin/seguimiento"><Inbox size={18} /> Seguimiento pastoral</Link>
+          <Link className="primary-button" href="/admin/videos">Videos de formación</Link>
+          <button className="secondary-button" onClick={logout}><LogOut size={18} /> Salir</button>
+        </div>
       </header>
 
       {mode === "dashboard" && (
@@ -117,10 +124,11 @@ export function AdminDashboard({ mode = "dashboard" }: { mode?: "dashboard" | "p
       </section>
 
       {error && <p className="error-text">{error}</p>}
+      {failed && <p role="status">No pudimos cargar el avance de formación. Los diagnósticos siguen disponibles.</p>}
 
       <div className="table-wrap">
         <table>
-          <thead><tr><th>Nombre</th><th>Telefono</th><th>Correo</th><th>Fecha</th><th>Etapa</th><th>Rol</th><th>Proximo paso</th><th>Estado</th><th></th></tr></thead>
+          <thead><tr><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Fecha</th><th>Etapa</th><th>Rol</th><th>Formación</th><th>Estado</th><th></th></tr></thead>
           <tbody>
             {filtered.map((row) => (
               <tr key={row.id}>
@@ -130,9 +138,9 @@ export function AdminDashboard({ mode = "dashboard" }: { mode?: "dashboard" | "p
                 <td>{new Date(row.created_at).toLocaleDateString("es-US")}</td>
                 <td><span className="stage-tag">{row.result_stage}</span></td>
                 <td>{row.result_role}</td>
-                <td>{row.next_step}</td>
+                <td>{reports[row.id] ? <JourneyReport report={reports[row.id]} /> : row.next_step}</td>
                 <td>{row.follow_up_status}</td>
-                <td><Link className="icon-link" href={`/admin/participantes/${row.id}`}><FileText size={18} /></Link></td>
+                <td><Link className="icon-link" aria-label={`Ver perfil de ${row.participant_name}`} href={`/admin/participantes/${row.id}`}><FileText size={18} /></Link></td>
               </tr>
             ))}
           </tbody>

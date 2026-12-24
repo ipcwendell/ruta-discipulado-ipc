@@ -7,13 +7,14 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
 
   const { data, error } = await supabase
     .from("gift_assessments")
-    .select("id, participant_name, top_gifts, gift_scores, next_step, pastoral_note, created_at")
+    .select("*")
     .eq("id", id)
     .single();
 
-  if (error || !data) {
+  if (error || !data || data.journey_user_id) {
     return NextResponse.json({ error: "Resultado no encontrado." }, { status: 404 });
   }
 
-  return NextResponse.json(data);
+  const { participant_name, top_gifts, gift_scores, next_step, pastoral_note, created_at } = data;
+  return NextResponse.json({ id, participant_name, top_gifts, gift_scores, next_step, pastoral_note, created_at });
 }

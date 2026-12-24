@@ -1,0 +1,56 @@
+.pastoral {
+  max-width: 1050px;
+  font: 400 1rem/1.5 "IPC Inter", sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.pastoral-back, .pastoral header, .pastoral-meta, .pastoral-mail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pastoral-back, .pastoral h2 a {
+  color: #04688b;
+  font-weight: 650;
+  width: fit-content;
+}
+
+.pastoral a:hover { text-decoration: underline; }
+.pastoral header { justify-content: space-between; margin: 32px 0 22px; }
+.pastoral h1 { font: 700 2rem/1.2 "IPC Montserrat", sans-serif; }
+.pastoral-filters, .pastoral article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(235px, 30%);
+  gap: 24px;
+}
+.pastoral-filters { margin-bottom: 12px; }
+.pastoral-filters label { position: relative; }
+.pastoral-filters svg { position: absolute; top: 15px; left: 14px; }
+.pastoral-filters input { padding-left: 40px; }
+.pastoral :is(select, input) { font-size: 1rem; font-weight: 400; min-height: 46px; padding-block: 9px; }
+.pastoral article {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 12px;
+}
+.pastoral-meta, .pastoral-mail, .pastoral form { color: var(--muted); font-size: .86rem; }
+.pastoral-meta span { background: #e5f6fc; color: #075673; padding: 3px 9px; border-radius: 5px; font-weight: 650; }
+.pastoral-meta [data-status="Pendiente"] { background: #fff5d9; color: #765019; }
+.pastoral-meta [data-status="Resuelto"] { background: #dbf5ed; color: #11604b; }
+.pastoral h2 { font-size: 1.25rem; font-weight: 670; margin-top: 12px; }
+.pastoral-contact { color: var(--muted); font-size: .94rem; }
+.pastoral h3 { font-weight: 650; margin-top: 16px; }
+.pastoral blockquote { white-space: pre-wrap; border-left: 3px solid var(--sky); padding-left: 12px; margin-top: 12px; }
+.pastoral-mail { margin-top: 16px; }
+.pastoral form { display: grid; align-content: start; gap: 12px; }
+.pastoral form button { min-height: 43px; box-shadow: none; }
+.pastoral-empty { display: flex; align-items: center; gap: 12px; padding-block: 36px; color: var(--muted); }
+@media (max-width: 700px) {
+  .pastoral h1 { font-size: 1.6rem; }
+  .pastoral-filters, .pastoral article { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .pastoral article { padding: 16px; }
+}
