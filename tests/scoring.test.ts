@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { criticalQuestionIds, getQuestionAnswerOptions, questions } from "../config/discipleship";
+import { criticalQuestionIds, getQuestionAnswerOptions, questions, stages } from "../config/discipleship";
 import { diagnosisVersion, restoreDiagnosis } from "../lib/diagnosisDraft";
 import { sampleAnswers } from "../components/JourneyPreview";
 import { giftQuestions } from "../config/gifts";
@@ -157,6 +157,59 @@ test("the personal route starts with a diagnosis and connects all three series t
   const gifts = calculateGiftAssessmentResult({});
   assert.equal(journeyStatus({ ...completed, gifts }).action.href, "/mi-ruta/mision");
   assert.equal(diagnosis.currentStage, "explorando");
+});
+
+test("all five stages get a personal invitation to the same first lesson, with or without its video", () => {
+  const invitations = new Set<string>();
+  for (const [i, stage] of stages.entries()) {
+    const answers: AnswerMap = {};
+    for (const q of questions) answers[q.id] = stages.slice(0, i + 1).some(s => s.key === q.stage) ? 3 : 0;
+    const diagnosis = calculateAssessmentResult(answers);
+    assert.equal(diagnosis.currentStage, stage.key);
+    invitations.add(stage.formationInvitation);
+    for (const publications of [published.slice(1), published]) {
+      const path = journeyStatus({ ...member, diagnosis, publications });
+      assert.equal(path.invitation, stage.formationInvitation);
+      assert.equal(path.next?.course.title, "Conoce IPC");
+      assert.equal(path.next?.lesson.title, "Una iglesia para las naciones");
+      assert.equal(path.action.label, "Comenzar mi formación");
+      assert.equal(path.action.href, publications === published
+        ? "/formacion/conoce-ipc/una-iglesia-para-las-naciones" : "/mi-ruta/lectura");
+      const welcome = formationPath({ ...member, stage: stage.key, publications }, null).welcome!;
+      assert.ok(welcome.message.includes(stage.formationInvitation));
+      assert.doesNotMatch(welcome.message, /preparamos|preparando|próximamente/i);
+      assert.equal(welcome.action, publications === published ? "lesson" : "reading");
+    }
+  }
+  assert.equal(invitations.size, 5);
+});
+
+test("publication switches each guide to its own lesson without changing scores or skipping steps", () => {
+  const diagnosis = calculateAssessmentResult(filled(3));
+  for (const [index, lesson] of published.entries()) {
+    const progress = demoProgress(index);
+    const account = { ...member, diagnosis, progress, publications: published.filter(item => item !== lesson) };
+    const guide = journeyStatus(account);
+    assert.equal(guide.action.href, "/mi-ruta/lectura");
+    assert.equal(guide.next?.lesson_slug, lesson.lesson_slug);
+    assert.equal(guide.done, index);
+    if (index) assert.equal(guide.invitation, undefined);
+    const released = journeyStatus({ ...account, publications: published });
+    assert.equal(released.action.href, `/formacion/${lesson.course_slug}/${lesson.lesson_slug}`);
+    assert.equal(released.done, index);
+    assert.equal(guide.percent, released.percent);
+  }
+});
+
+test("a first lesson already in progress takes priority over the initial invitation", () => {
+  const diagnosis = calculateAssessmentResult(filled(3));
+  const progress = [{ ...passedLessons[0], quiz_score: null, watched: false, reading_confirmed: false, position_seconds: 125 }];
+  const state = journeyStatus({ ...member, diagnosis, progress });
+  assert.equal(state.invitation, undefined);
+  assert.equal(state.action.label, "Retomar en 2:05");
+  const welcome = formationPath({ ...member, stage: diagnosis.currentStage, progress }, null).welcome!;
+  assert.equal(welcome.label, state.action.label);
+  assert.ok(!welcome.message.includes(stages[4].formationInvitation));
 });
 
 test("the personal route resumes the first gap and never skips unpublished lessons", () => {

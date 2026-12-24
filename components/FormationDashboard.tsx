@@ -145,6 +145,11 @@ export function FormationDashboard({ accountsEnabled, localPreview }: { accounts
   const current = nextLesson ?? lessons[0];
   const returnToPath = catalog?.needsDiagnosis || (!!catalog?.email && !!nextLesson &&
     !canStart(catalog.progress, course.slug, nextLesson.slug));
+  const hasGuide = !returnToPath && welcome?.action === "reading";
+  function openGuide() {
+    readingDialog.current?.showModal();
+    readingDialog.current?.scrollTo(0, 0);
+  }
   const totalLessons = courses.reduce((sum, item) => sum + item.course.lessons.length, 0);
   const [lead, accent] = course.heroTitle.split(". ");
   const minutes = (lesson: typeof lessons[number]) => Math.ceil((publication(lesson.slug)?.duration_seconds ?? getLessonDurationSeconds(lesson)) / 60);
@@ -211,17 +216,17 @@ export function FormationDashboard({ accountsEnabled, localPreview }: { accounts
           <div className="course-hero-actions">
             {returnToPath ? <Link className="course-start" href="/mi-ruta">
               {catalog?.needsDiagnosis ? "Descubrir dónde estoy" : "Continuar mi ruta"} <ArrowRight size={18} />
-            </Link> : welcome?.action === "lesson" ? null : available(current.slug) ? <Link className="course-start" href={lessonUrl(current.slug)}>
+            </Link> : welcome?.action === "lesson" || hasGuide ? null : available(current.slug) ? <Link className="course-start" href={lessonUrl(current.slug)}>
               <Play size={17} fill="currentColor" />
               {!nextLesson ? "Repasar serie" : completed ? "Continuar serie" : "Comenzar serie"}
             </Link> : failed ?
               <button className="course-start" onClick={() => window.location.reload()}>Reintentar conexión</button>
               : catalog && !catalog.email ?
                 <Link className="course-start" href={accountUrl}><UserRound size={17} /> Entrar o crear cuenta</Link>
-              : <span className="upcoming">{accountsEnabled && !catalog ? "Cargando…" : "Próximamente"}</span>}
+              : accountsEnabled && !catalog ? <span role="status">Cargando…</span> : null}
             <div className="course-duration">
               <Layers size={17} /> {lessons.length} lecciones
-              <Clock3 size={16} /> {duration} min
+              {lessons.every(item => available(item.slug)) && <><Clock3 size={16} /> {duration} min</>}
             </div>
           </div>
         </div>
@@ -234,10 +239,7 @@ export function FormationDashboard({ accountsEnabled, localPreview }: { accounts
             <p>{welcome.message}</p>
           </div>
           {welcome.action === "reading" ? (
-            <button type="button" className="course-start" onClick={() => {
-              readingDialog.current?.showModal();
-              readingDialog.current?.scrollTo(0, 0);
-            }}>
+            <button type="button" className="course-start" onClick={openGuide}>
               <BookOpen size={18} /> {welcome.label}
             </button>
           ) : welcome.action === "progress" ? (
@@ -261,7 +263,11 @@ export function FormationDashboard({ accountsEnabled, localPreview }: { accounts
             const done = completedLesson(course.slug, lesson.slug);
             const pending = !available(lesson.slug);
             const unlocked = !pending && !catalog?.needsDiagnosis && (done || (!returnToPath && lesson === nextLesson));
-            const state = pending ? "pending" : done ? "complete" : unlocked ? "available" : "locked";
+            const reading = hasGuide && lesson === nextLesson;
+            const state = done ? "complete" : reading ? "reading" : unlocked ? "available" : "locked";
+            const status = failed ? "Sin conexión" : done ? "Completada" : reading ? "Lectura" : unlocked && resume ? "En curso" : "";
+            const lockedLabel = catalog?.needsDiagnosis ? "Completa tu diagnóstico" : !catalog?.email && !localPreview
+              ? "Entra para ver tu ruta" : "Completa la lección anterior";
             return (
               <article className="lesson-card" data-state={state} key={lesson.slug}>
                 <div className="lesson-cover">
@@ -273,31 +279,35 @@ export function FormationDashboard({ accountsEnabled, localPreview }: { accounts
                     loading={index === 0 ? "eager" : "lazy"}
                     unoptimized
                   />
-                  <span className="lesson-status" title={pending ? "Próximamente" : done ? "Completada" : unlocked ? undefined : "Completa la lección anterior"}>
-                    {pending ? <Clock3 size={17} /> : done ? <Check size={17} strokeWidth={3} /> : unlocked ? <Play size={18} fill="currentColor" /> : <LockKeyhole size={15} />}
+                  <span className="lesson-status" title={reading ? "Ver guía de lectura" : done ? "Completada" : unlocked ? undefined : lockedLabel}>
+                    {reading ? <BookOpen size={18} /> : done ? <Check size={17} strokeWidth={3} /> : unlocked ? <Play size={18} fill="currentColor" /> : <LockKeyhole size={15} />}
                   </span>
-                  <span className="lesson-duration">{minutes(lesson)} min</span>
+                  {!pending && <span className="lesson-duration">{minutes(lesson)} min</span>}
                 </div>
                 <div className="lesson-details">
-                  <p>Lección {String(lesson.order).padStart(2, "0")}{pending ? failed ? " · Sin conexión" : " · Próximamente" : done ? " · Completada" : lesson === nextLesson && resume ? " · En curso" : ""}</p>
+                  <p>Lección {String(lesson.order).padStart(2, "0")}{status && ` · ${status}`}</p>
                   <h3>
-                    {unlocked ? (
+                    {reading ? (
+                      <button type="button" onClick={openGuide} aria-haspopup="dialog">
+                        <span className="sr-only">Ver guía de lectura: </span>{lesson.title}
+                      </button>
+                    ) : unlocked ? (
                       <Link href={lessonUrl(lesson.slug)}>{lesson.title}</Link>
                     ) : (
-                      <>{lesson.title}{!pending && <span className="sr-only">. Bloqueada hasta completar la lección anterior.</span>}</>
+                      <>{lesson.title}{!done && <span className="sr-only">. {lockedLabel}.</span>}</>
                     )}
                   </h3>
                   {view === "list" && <p className="lesson-description">{lesson.summary}</p>}
                   <div className="lesson-meta"><BookOpen size={16} /> {lesson.passage.reference}</div>
                 </div>
-                {view === "list" && unlocked && <ArrowRight className="lesson-arrow" size={20} />}
+                {view === "list" && (unlocked || reading) && <ArrowRight className="lesson-arrow" size={20} />}
               </article>
             );
           })}
         </div>
       </section>
 
-      {welcome?.action === "reading" && <dialog className="series-report reading-guide" ref={readingDialog} aria-labelledby="guide-title"
+      {hasGuide && <dialog className="series-report reading-guide" ref={readingDialog} aria-labelledby="guide-title"
         onClick={(event) => { if (event.target === event.currentTarget) readingDialog.current?.close(); }}>
         <div>
           <header>

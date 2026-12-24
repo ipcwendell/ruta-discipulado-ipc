@@ -1,4 +1,5 @@
 import { canStart, checkpointInput, gradeCheckpoint, participantName } from "@/lib/formation";
+import { stages } from "@/config/discipleship";
 import { after } from "next/server";
 import { notifyConversation } from "@/lib/conversationServer";
 import { createAdminSupabase } from "@/lib/supabase";
@@ -14,6 +15,7 @@ export function GET(request: Request) {
     }
     const [catalog, profile] = await Promise.all([loadCatalog(account), diagnosisProfile(account.db, account.user.id)]);
     return { ...catalog, email: account.user.email, needsDiagnosis: profile === null,
+      stage: stages.find(stage => stage.name === profile?.result_stage)?.key,
       displayName: participantName(account.user.user_metadata?.ipc_display_name) || profile?.participant_name?.split(" ")[0] || "" };
   });
 }

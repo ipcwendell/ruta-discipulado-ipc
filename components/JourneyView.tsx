@@ -68,7 +68,7 @@ function Member({ path, demo }: { path: string; demo: boolean }) {
     </div>
   </main>;
   const status = journeyStatus(data);
-  const { next, action, finished, done, percent } = status;
+  const { next, action, invitation, finished, done, percent } = status;
   const { diagnosis, gifts } = data;
   const name = data.displayName ? ", " + data.displayName : "";
   const route = prefix + "/mi-ruta";
@@ -102,10 +102,18 @@ function Member({ path, demo }: { path: string; demo: boolean }) {
           {stage.key}</li>)}
       </ol>
       <div className="route-next">
-        <h2>Tu próximo paso</h2>
-        <p>{diagnosis.nextStep}</p>
-        {next && <p>{!status.ready ? "Mientras preparamos el video, puedes leer el pasaje de" : done ? "Continúa con" : "Te invitamos a comenzar con"} «{next.lesson.title}» de la serie {next.course.title}.</p>}
+        <h2>{invitation ? "Tu camino apenas comienza" : "Tu próximo paso"}</h2>
+        {invitation && <p>{invitation}</p>}
+        {next && <div className="path-lesson route-featured">
+          <Image alt="" width={132} height={74} src={`/formacion/${next.lesson.slug}.webp`} unoptimized />
+          <div>
+            <span className="eyebrow">{next.course.title} · Lección {String(next.lesson.order).padStart(2, "0")}</span>
+            <strong>{next.lesson.title}</strong>
+            <small><BookOpen size={15} aria-hidden="true" /> {next.lesson.passage.reference}</small>
+          </div>
+        </div>}
         {primary}
+        <p className="route-practice"><strong>Para esta semana:</strong> {diagnosis.nextStep}</p>
       </div>
       <details className="route-details"><summary>Ver mi diagnóstico completo</summary>
         <h3>{diagnosis.role}</h3>
@@ -119,8 +127,9 @@ function Member({ path, demo }: { path: string; demo: boolean }) {
   }
   if (path === "/mi-ruta/lectura" && next) {
     return layout(<section className="path-content path-reading">
-      <span className="guide-label"><BookOpen size={16} /> Guía de lectura</span>
+      <span className="guide-label"><BookOpen size={16} /> {next.course.title} · Guía de lectura</span>
       <h1>{next.lesson.title}</h1><ScripturePassages passage={next.lesson.passage} />
+      {status.ready && primary}
       <Link className="route-link" href={route}><ArrowLeft size={16} /> Volver a mi ruta</Link>
     </section>);
   }
@@ -132,10 +141,10 @@ function Member({ path, demo }: { path: string; demo: boolean }) {
     <section className="course-hero path-welcome">
       <SeriesFilm course={next?.course ?? formationCourses.at(-1)!} />
       <div className="course-hero-copy formation-width">
-        <p className="course-kicker">Mi ruta de discipulado</p>
+        <p className="course-kicker">{invitation && next ? `${next.course.title} · ${next.lesson.title}` : "Mi ruta de discipulado"}</p>
         <h1>{next ? `¡Qué bueno verte${name}!` : `¡Lo lograste${name}!`}</h1>
-        <p className="course-description">{next ? (status.ready ? `${next.course.title} · ${next.lesson.title}`
-          : `Mientras preparamos «${next.lesson.title}», puedes leer ${next.lesson.passage.reference}.`)
+        <p className="course-description">{next ? invitation || (status.ready ? `${next.course.title} · ${next.lesson.title}`
+          : `Para continuar con «${next.lesson.title}», lee ${next.lesson.passage.reference}.`)
           : `Completaste las ${syllabus.length} lecciones. ${gifts ? "Ahora, da un paso de servicio junto a tu iglesia." : "Descubre cómo Dios te ha equipado para servir."}`}</p>
         {primary}
       </div>

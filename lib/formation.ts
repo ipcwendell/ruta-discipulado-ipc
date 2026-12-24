@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { formationCourses, getCourseLesson } from "@/config/courses";
+import { stages, type StageKey } from "@/config/discipleship";
 import { evaluateLessonQuiz } from "@/lib/courseScoring";
 
 export type LessonRef = { course_slug: string; lesson_slug: string };
@@ -30,6 +31,7 @@ export type Catalog = {
   email: string | null;
   displayName: string;
   needsDiagnosis?: boolean;
+  stage?: StageKey;
   progress: Checkpoint[];
   publications: Publication[];
 };
@@ -54,6 +56,12 @@ export function resumeLabel(checkpoint?: Checkpoint) {
 
 export function findRow<T extends LessonRef>(rows: T[], course: string, lesson: string) {
   return rows.find(row => row.course_slug === course && row.lesson_slug === lesson);
+}
+
+export function firstLessonInvitation(stage: StageKey | undefined, course: string, lesson: string) {
+  const first = formationCourses[0];
+  if (course !== first.slug || lesson !== first.lessons[0].slug) return;
+  return stages.find(item => item.key === stage)?.formationInvitation;
 }
 
 export function canStart(progress: Checkpoint[], course: string, lesson: string) {

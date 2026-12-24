@@ -43,7 +43,7 @@ export async function loadProgress(db: ReturnType<typeof createAdminSupabase>, u
 }
 
 export async function diagnosisProfile(db: ReturnType<typeof createAdminSupabase>, userId: string) {
-  const { data, error } = await db.from("assessments").select("participant_name")
+  const { data, error } = await db.from("assessments").select("participant_name,result_stage")
     .eq("journey_user_id", userId).maybeSingle();
   // The catalog can still show reading guides while the migration is pending.
   if (error?.code === "42703") return undefined;
@@ -75,6 +75,6 @@ export async function loadCatalog({ db, user }: Awaited<ReturnType<typeof requir
 export async function publishedLesson(db: ReturnType<typeof createAdminSupabase>, course: string, lesson: string) {
   const { data } = await db.from("formation_videos").select("published_uid,duration_seconds")
     .eq("course_slug", course).eq("lesson_slug", lesson).maybeSingle().throwOnError();
-  if (!data?.published_uid) throw new FormationError(404, "Esta lección estará disponible próximamente.");
+  if (!data?.published_uid) throw new FormationError(404, "En Mi ruta encontrarás la lectura que te corresponde.");
   return data;
 }

@@ -18,6 +18,7 @@ export type StageConfig = {
   role: string;
   shortRole: string;
   description: string;
+  formationInvitation: string;
   recommendation: string;
 };
 
@@ -110,6 +111,8 @@ export const stages: StageConfig[] = [
     shortRole: "Visitante",
     description:
       "Estás conociendo a la comunidad de IPC. Hay lugar para tus preguntas, estés donde estés en tu camino de fe.",
+    formationInvitation:
+      "Quizá te preguntes qué nos une como iglesia. Descubre por qué seguimos a Jesús y cómo puedes dar tus primeros pasos con nosotros.",
     recommendation:
       "Este domingo, preséntate a alguien de IPC y pregúntale por un Grupo Misional que puedas visitar.",
   },
@@ -121,6 +124,8 @@ export const stages: StageConfig[] = [
     shortRole: "Miembro",
     description:
       "Has decidido ser parte de IPC y compartir la misión de la iglesia con otras personas.",
+    formationInvitation:
+      "Ya eres parte de esta familia. Descubre cómo podemos llevar juntos el amor de Jesús a nuestros vecinos y a las naciones.",
     recommendation:
       "Conversa con un líder de tu Grupo Misional sobre una necesidad que puedan atender juntos.",
   },
@@ -132,6 +137,8 @@ export const stages: StageConfig[] = [
     shortRole: "Jugador de Equipo",
     description:
       "Ya sirves en un equipo de IPC. Al compartir tu tiempo y tus dones, acompañas a otros a seguir a Jesús.",
+    formationInvitation:
+      "Piensa en las personas que encuentras al servir. ¿Cómo puede tu equipo ayudarlas a conocer a Jesús y seguirlo?",
     recommendation:
       "Pregúntale a tu líder a quién podrías acompañar en sus primeros pasos de servicio.",
   },
@@ -143,6 +150,8 @@ export const stages: StageConfig[] = [
     shortRole: "Lider",
     description:
       "Acompañas a otras personas y asumes responsabilidades en un grupo, equipo o ministerio.",
+    formationInvitation:
+      "Piensa en el grupo que acompañas. ¿Cómo le explicarías con tus propias palabras la misión que Jesús nos confió?",
     recommendation:
       "Invita a una persona de tu equipo a preparar y dirigir contigo su próxima reunión.",
   },
@@ -154,6 +163,8 @@ export const stages: StageConfig[] = [
     shortRole: "Mentor",
     description:
       "Estás formando líderes que a su vez pueden acompañar a otros a seguir a Jesús.",
+    formationInvitation:
+      "Trae a la mente a un líder que estás formando. ¿Cómo podrían hacer discípulos juntos en una comunidad donde aún no hay una iglesia?",
     recommendation:
       "Reúnete con un líder que estés formando y oren por una comunidad donde puedan iniciar un nuevo grupo.",
   },

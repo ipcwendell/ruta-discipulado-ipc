@@ -1,6 +1,6 @@
 import { formationCourses } from "@/config/courses";
 import { lessonProgressKey } from "@/lib/courseProgress";
-import { findRow, resumeLabel, type Catalog } from "@/lib/formation";
+import { findRow, firstLessonInvitation, resumeLabel, type Catalog } from "@/lib/formation";
 
 export function formationPath(catalog: Catalog | null, selected: string | null, previewDone?: string[]) {
   const progress = catalog?.progress ?? [];
@@ -45,11 +45,12 @@ export function formationPath(catalog: Catalog | null, selected: string | null, 
     }
 
     const heading = latest ? `¡Qué bueno verte de nuevo${name}!` : `¡Bienvenido${name || " a IPC"}!`;
-    const intro = !latest ? "Nos alegra acompañarte en este camino de fe."
-      : completed ? `Has completado ${completed} de ${course.lessons.length} lecciones.` : "";
+    const invitation = !latest && firstLessonInvitation(catalog?.stage, course.slug, nextLesson.slug);
+    const intro = invitation || (!latest ? "Nos alegra acompañarte en este camino de fe."
+      : completed ? `Has completado ${completed} de ${course.lessons.length} lecciones.` : "");
     if (!available(nextLesson.slug)) return {
       heading,
-      message: `${intro} Antes de la lección «${nextLesson.title}», lee ${nextLesson.passage.reference}.`.trim(),
+      message: `${intro} Lee ${nextLesson.passage.reference} en «${nextLesson.title}».`.trim(),
       action: "reading" as const,
       label: "Ver guía de lectura",
     };
@@ -59,7 +60,7 @@ export function formationPath(catalog: Catalog | null, selected: string | null, 
       message: `${intro} ${prompt} «${nextLesson.title}».`.trim(),
       action: "lesson" as const,
       slug: nextLesson.slug,
-      label: resume || (completed ? "Continuar mi formación" : latest ? "Comenzar serie" : "Comenzar mi primera lección"),
+      label: resume || (invitation ? "Comenzar mi formación" : completed ? "Continuar mi formación" : latest ? "Comenzar serie" : "Comenzar mi primera lección"),
     };
   }
 

@@ -1,5 +1,5 @@
 import { formationCourses, getLessonDurationSeconds } from "@/config/courses";
-import { findRow, resumeLabel, type Catalog, type Checkpoint } from "./formation";
+import { findRow, firstLessonInvitation, resumeLabel, type Catalog, type Checkpoint } from "./formation";
 import type { AssessmentResult } from "./scoring";
 import type { GiftAssessmentResult } from "./giftScoring";
 import type { Conversation } from "./conversations";
@@ -25,12 +25,17 @@ export function journeyStatus(data: Journey) {
   const ready = next && !!findRow(data.publications, next.course_slug, next.lesson_slug);
   const done = finished.length;
   const lessonUrl = next && ready ? `/formacion/${next.course_slug}/${next.lesson_slug}` : null;
+  const resume = ready ? resumeLabel(saved) : "";
+  const invitation = next && !resume && !done
+    ? firstLessonInvitation(data.diagnosis?.currentStage, next.course_slug, next.lesson_slug)
+    : undefined;
   const action = !data.diagnosis ? { href: "/diagnostico", label: "Descubrir dónde estoy" }
     : !next ? data.gifts ? { href: "/mi-ruta/mision", label: "Ver mi próximo paso" }
       : { href: "/dones", label: "Descubrir mis dones" }
+    : invitation ? { href: lessonUrl ?? "/mi-ruta/lectura", label: "Comenzar mi formación" }
     : !lessonUrl ? { href: "/mi-ruta/lectura", label: "Ver guía de lectura" }
-    : { href: lessonUrl, label: resumeLabel(saved) || (done ? "Continuar mi formación" : "Comenzar mi primera lección") };
-  return { next, done, action, ready, finished, percent: Math.round(done * 100 / syllabus.length) };
+    : { href: lessonUrl, label: resume || "Continuar mi formación" };
+  return { next, done, action, ready, invitation, finished, percent: Math.round(done * 100 / syllabus.length) };
 }
 
 export function demoAccount(email: string): Journey {

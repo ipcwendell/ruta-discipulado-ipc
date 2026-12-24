@@ -802,8 +802,6 @@ th {
 }
 
 .formation-account-link:hover { color: var(--sky); }
-.upcoming { color: var(--sky); font-weight: 700; }
-.lesson-card[data-state="pending"] .lesson-cover img { opacity: 0.82; }
 
 @media (max-width: 1070px) {
   .formation-account-link span { display: none; }
@@ -1229,7 +1227,18 @@ th {
   text-wrap: pretty;
 }
 
-.lesson-details a::after {
+.lesson-card[data-state="reading"] .lesson-status {
+  background: var(--ocean);
+}
+
+.formation-shell .lesson-details h3 button {
+  display: block;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.lesson-details :is(a, button)::after {
   content: "";
   position: absolute;
   inset: 0;

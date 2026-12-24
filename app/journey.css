@@ -152,6 +152,15 @@
 .stage-track [aria-current] { font-weight: 750; color: var(--ocean); }
 .route-next { margin: 30px 0 36px; }
 .route-next .course-start { margin-top: 22px; }
+.route-next .route-featured {
+  grid-template-columns: 132px minmax(0, 1fr);
+  margin-top: 20px;
+  padding: 0;
+}
+.route-featured strong { display: block; margin-top: 3px; }
+.route-featured small { display: flex; align-items: center; gap: 6px; }
+.route-practice { margin-top: 26px; font-size: .92rem; }
+.route-practice strong { color: var(--ink); }
 .path-dashboard { padding-block: 36px 72px; }
 .path-welcome.course-hero { min-height: 375px; grid-template-rows: 1fr; }
 .path-welcome.course-hero h1 { font-size: 3.45rem; max-width: 700px; overflow-wrap: anywhere; }
@@ -277,6 +286,10 @@
   .path-survey .path-prompt,.path-reading h1 { font-size: 1.59rem; }
   .path-survey progress { margin-bottom: 24px; }
   .path-lesson { grid-template-columns: 68px 1fr auto; gap: 12px; }
+  .route-next .route-featured { grid-template-columns: 80px minmax(0, 1fr); }
+  .route-featured img { aspect-ratio: 1; }
+  .route-featured .eyebrow { font-size: .7rem; }
+  .route-featured small { font-size: .8rem; }
   .path-lesson strong { font-size: .93rem; }
   .path-welcome .course-hero-copy .course-description { padding-right: 40px; }
   :is(.journey-home,.journey) .course-start { padding-inline: 17px; font-size: .86rem; }

@@ -109,6 +109,6 @@ El contenido del curso vive en `config/courses.ts`. Cada leccion define:
 
 Los participantes entran por correo con un enlace o un código, según la plantilla de Supabase. Para invitar a la congregación hace falta un remitente SMTP propio. El avance individual se guarda en `formation_progress`. El servidor comprueba la sesión, la publicación de la lección, las anteriores aprobadas y las respuestas del quiz. Los datos de `learning_progress` y las pruebas anónimas no se asignan a cuentas nuevas.
 
-En desarrollo, sin activar las cuentas, la maqueta de stock usa las voces del navegador y guarda el progreso local. En producción las lecciones sin publicar figuran como «Próximamente».
+En desarrollo, sin activar las cuentas, la maqueta de stock usa las voces del navegador y guarda el progreso local. En producción, cada etapa tiene una invitación inicial en `config/discipleship.ts`. Todos comienzan por «Una iglesia para las naciones» de Conoce IPC. Sin video publicado, el paso activo abre su guía bíblica. Al publicar se habilita la clase completa, sin adelantar el progreso.
 
 Los videos finales se publican desde `/admin/videos` mediante Cloudflare Stream, sin agregarlos al repositorio. [Configuración y prueba de la primera clase](docs/production/activar-formacion.md).
